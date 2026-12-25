@@ -1009,6 +1009,8 @@
 
       overlayIdle.classList.remove("is-visible");
       overlayOver.classList.remove("is-visible");
+      btnRestart.disabled = true;
+      btnRestart.blur();
 
       updateScores();
       startMusic();
@@ -1031,6 +1033,7 @@
         saveStore();
       }
       updateScores();
+      btnRestart.disabled = false;
       overlayOver.classList.add("is-visible");
     }
 
@@ -1317,10 +1320,13 @@
       } else if (e.code === "ArrowDown" || e.code === "KeyS") {
         e.preventDefault();
         setDuck(true);
-      } else if (e.code === "Enter" && (mode === "idle" || mode === "over")) {
+      } else if (e.code === "Enter") {
         e.preventDefault();
-        startGame();
+        if (mode === "idle" || mode === "over") {
+          startGame();
+        }
       }
+      
     });
 
     window.addEventListener("keyup", (e) => {
@@ -1368,12 +1374,15 @@
     window.addEventListener("pointerup", endScreenPointer);
     window.addEventListener("pointercancel", endScreenPointer);
 
-    btnRestart.addEventListener("click", startGame);
+    btnRestart.addEventListener("click", () => {
+      if (mode === "over") startGame();
+    });
 
     btnSpeedToggle.addEventListener("click", () => {
       store.speedMode = store.speedMode === "slow" ? "fast" : "slow";
       saveStore();
       applySpeedToggleUI();
+      btnSpeedToggle.blur();
       if (mode === "playing" && score < 50) {
         speed = SPEED_MODES[store.speedMode].start;
       }

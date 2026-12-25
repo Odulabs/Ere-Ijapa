@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 170" width="680" height="170" role="img" aria-label="Eré Lẹ́sẹ̀ Ìjàpá">
+  <defs>
+    <linearGradient id="bannerBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10172b" />
+      <stop offset="55%" stop-color="#151f36" />
+      <stop offset="100%" stop-color="#1d2b4c" />
+    </linearGradient>
+
+    <mask id="moonMask">
+      <rect x="0" y="0" width="680" height="170" fill="#ffffff" />
+      <circle cx="619" cy="39" r="12" fill="#000000" />
+    </mask>
+
+    <!-- Subtle Àdìrẹ diamond trim pattern -->
+    <pattern id="adireDiamonds" width="16" height="8" patternUnits="userSpaceOnUse">
+      <polygon points="8,1 12,4 8,7 4,4" fill="#e08d47" />
+    </pattern>
+
+    <!-- 3D Volume Gradients for the Olive Tortoise -->
+    <radialGradient id="shellDomeGrad" cx="38%" cy="24%" r="72%" fx="34%" fy="20%">
+      <stop offset="0%" stop-color="#879c4f" />
+      <stop offset="32%" stop-color="#5a6c30" />
+      <stop offset="72%" stop-color="#3a471c" />
+      <stop offset="100%" stop-color="#1f270d" />
+    </radialGradient>
+
+    <radialGradient id="scuteBevelGrad" cx="42%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#7c9146" stop-opacity="0.65" />
+      <stop offset="55%" stop-color="#475724" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#1f280e" stop-opacity="0.72" />
+    </radialGradient>
+
+    <linearGradient id="bellyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cbb782" />
+      <stop offset="55%" stop-color="#96814e" />
+      <stop offset="100%" stop-color="#5f502f" />
+    </linearGradient>
+
+    <linearGradient id="headGrad" x1="0.2" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#859a50" />
+      <stop offset="55%" stop-color="#5d6e35" />
+      <stop offset="100%" stop-color="#2f3a18" />
+    </linearGradient>
+
+    <linearGradient id="legNearGrad" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#6e823f" />
+      <stop offset="55%" stop-color="#4d5d2a" />
+      <stop offset="100%" stop-color="#2a3314" />
+    </linearGradient>
+
+    <linearGradient id="legFarGrad" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#465425" />
+      <stop offset="65%" stop-color="#2e3817" />
+      <stop offset="100%" stop-color="#1b220d" />
+    </linearGradient>
+
+    <clipPath id="shellClip">
+      <path d="M8,-15 C7,-29.5 15,-42.5 29,-42.5 C43.5,-42.5 51.5,-30 50.5,-15.5 C41,-12.2 18,-12.2 8,-15 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Wide Àlẹ́ Rounded Banner -->
+  <rect x="3" y="3" width="674" height="164" rx="22" fill="url(#bannerBg)" stroke="#273452" stroke-width="2" />
+
+  <!-- Subtle Moonlight Stars -->
+  <circle cx="52" cy="36" r="1.4" fill="#efe5cc" opacity="0.75" />
+  <circle cx="132" cy="24" r="1.1" fill="#efe5cc" opacity="0.6" />
+  <circle cx="242" cy="28" r="1.2" fill="#efe5cc" opacity="0.55" />
+  <circle cx="384" cy="22" r="1.05" fill="#efe5cc" opacity="0.5" />
+  <circle cx="496" cy="34" r="1.3" fill="#efe5cc" opacity="0.65" />
+  <circle cx="548" cy="24" r="1.1" fill="#efe5cc" opacity="0.7" />
+  <circle cx="648" cy="60" r="1.15" fill="#efe5cc" opacity="0.55" />
+
+  <!-- Subtle Harmattan Cloud -->
+  <path d="M432,48 C432,42 438,39 444,42 C448,35 460,34 465,41 C471,38 479,41 479,48 Z"
+        fill="none" stroke="#34476f" stroke-width="1.5" stroke-linejoin="round" opacity="0.75" />
+
+  <!-- Crescent Moon (Òṣùpá) -->
+  <circle cx="613" cy="44" r="24" fill="#f7eed6" opacity="0.11" />
+  <circle cx="613" cy="44" r="14" fill="#f7eed6" mask="url(#moonMask)" />
+
+  <!-- Distant Ìrókò & Palm Tree Silhouettes on Right -->
+  <g transform="translate(580, 126) scale(0.72)">
+    <path d="M-5,0 L-3,-46 L-14,-58 L-8,-60 L-2,-52 L3,-52 L9,-60 L15,-57 L3,-46 L5,0 Z" fill="#223052" />
+    <path d="M-44,-54 C-46,-68 -28,-79 -10,-77 C-4,-86 16,-86 24,-76 C40,-76 50,-64 46,-54 C38,-46 16,-45 0,-46 C-16,-45 -38,-47 -44,-54 Z" fill="#223052" />
+  </g>
+  <g transform="translate(632, 126) scale(0.68)">
+    <path d="M-3,0 Q2,-32 10,-62 L14,-62 Q6,-32 3,0 Z" fill="#2c3e66" />
+    <path d="M12,-60 Q-4,-74 -18,-62 Q-2,-64 12,-58 M12,-60 Q0,-80 -8,-78 Q4,-70 12,-59 M12,-60 Q22,-80 34,-70 Q20,-68 12,-58 M12,-60 Q32,-68 42,-52 Q26,-56 12,-58 M12,-60 Q24,-50 28,-38 Q18,-48 12,-57 M12,-60 Q-6,-52 -12,-42 Q0,-48 12,-57" fill="#2c3e66" />
+  </g>
+
+  <!-- Horizon Road Line (Ọ̀nà) + Pebbles -->
+  <line x1="28" y1="126" x2="652" y2="126" stroke="#d7ccb2" stroke-width="2" stroke-linecap="round" />
+  <g fill="#2c3e66" opacity="0.7">
+    <rect x="208" y="135" width="16" height="2" rx="1" />
+    <rect x="292" y="139" width="9" height="2" rx="1" />
+    <rect x="378" y="134" width="20" height="2" rx="1" />
+    <rect x="466" y="138" width="12" height="2" rx="1" />
+    <rect x="550" y="135" width="15" height="2" rx="1" />
+  </g>
+
+  <!-- Ground Contact Shadow Under Ìjàpá -->
+  <ellipse cx="99" cy="128" rx="41" ry="4.2" fill="#090d18" opacity="0.55" />
+
+  <!-- 3D Olive Ìjàpá Tortoise -->
+  <g transform="translate(44, 126) scale(1.62)">
+    <!-- Tail -->
+    <path d="M11,-12.5 C6.5,-11.2 3.5,-9.2 3,-6.5 C6,-6.8 9,-8.2 12,-10.5 Z"
+          fill="url(#legFarGrad)" stroke="#1a210a" stroke-width="0.9" stroke-linejoin="round" />
+
+    <!-- Far legs -->
+    <path d="M18,-12 L15,-1.5 C15,-0.2 21,-0.2 22.5,-1.5 L24,-11.5 Z"
+          fill="url(#legFarGrad)" stroke="#1a210a" stroke-width="0.9" stroke-linejoin="round" />
+    <path d="M40,-12 L42.5,-1.5 C43,-0.2 49,-0.2 49.5,-1.8 L46,-11.5 Z"
+          fill="url(#legFarGrad)" stroke="#1a210a" stroke-width="0.9" stroke-linejoin="round" />
+
+    <!-- Belly (Plastron) -->
+    <path d="M11,-14 C20,-10.5 39,-10.5 47.5,-14 L44.5,-8.8 C37,-6.8 21,-6.8 13.5,-8.8 Z"
+          fill="url(#bellyGrad)" stroke="#2c2414" stroke-width="0.9" />
+
+    <!-- Near legs -->
+    <path d="M13,-12.5 C12.5,-8 14,-3 16,-1 C18,0 23,0 24.5,-1.8 C23.5,-5 22,-8.5 21,-12 Z"
+          fill="url(#legNearGrad)" stroke="#1a210a" stroke-width="1" stroke-linejoin="round" />
+    <path d="M21.5,-1.2 L23.5,-0.3 M23.2,-2.2 L25.2,-1.3" stroke="#d5c69e" stroke-width="1" stroke-linecap="round" />
+    <path d="M35,-12.5 C34.5,-8 33,-3 34,-1.2 C35.5,0 41,0 42.5,-1.5 C42,-5.5 41.5,-8.5 42,-12 Z"
+          fill="url(#legNearGrad)" stroke="#1a210a" stroke-width="1" stroke-linejoin="round" />
+    <path d="M39.5,-1.2 L41.5,-0.3 M41.2,-2.2 L43.2,-1.3" stroke="#d5c69e" stroke-width="1" stroke-linecap="round" />
+
+    <!-- Head & Neck -->
+    <path d="M44,-16.5 C48,-16.5 51.5,-22.5 56.5,-24.2 C62.5,-26.2 69,-22.8 69,-17.5 C69,-13.4 64.8,-11 59.2,-11 C55.2,-11 51.5,-9.8 45,-11 Z"
+          fill="url(#headGrad)" stroke="#1a210a" stroke-width="1.15" stroke-linejoin="round" />
+    <path d="M47,-11.8 C52,-11.2 57.5,-12.5 64.5,-13.2" fill="none" stroke="#2c3715" stroke-width="1.4" stroke-linecap="round" opacity="0.55" />
+    <path d="M55,-22.5 C59,-24 64,-22.8 66,-20.5" fill="none" stroke="#b6c97f" stroke-width="1.2" stroke-linecap="round" opacity="0.45" />
+    <path d="M60,-14.2 Q64.5,-13.5 68.5,-16" fill="none" stroke="#1a210a" stroke-width="1.15" stroke-linecap="round" />
+    <circle cx="67" cy="-17.6" r="0.85" fill="#1a210a" />
+    <circle cx="60.5" cy="-19.5" r="2.2" fill="#14180c" />
+    <circle cx="59.8" cy="-20.2" r="0.75" fill="#f3ebd7" />
+
+    <!-- High Domed Carapace -->
+    <path d="M8,-15 C7,-29.5 15,-42.5 29,-42.5 C43.5,-42.5 51.5,-30 50.5,-15.5 C41,-12.2 18,-12.2 8,-15 Z"
+          fill="url(#shellDomeGrad)" stroke="#1a210a" stroke-width="1.5" />
+
+    <!-- Sculpted 3D Scutes -->
+    <g clip-path="url(#shellClip)">
+      <path d="M9,-23 L16,-31 L22,-27 L20,-18 L11,-17 Z"
+            fill="url(#scuteBevelGrad)" stroke="#1a210a" stroke-width="1" stroke-linejoin="round" />
+      <path d="M20,-28 L29,-33.5 L38,-28 L37,-19 L29,-15.5 L21,-19 Z"
+            fill="url(#scuteBevelGrad)" stroke="#1a210a" stroke-width="1.1" stroke-linejoin="round" />
+      <path d="M16,-31 L23,-40.5 L33,-40.5 L29,-33.5 Z"
+            fill="url(#scuteBevelGrad)" stroke="#1a210a" stroke-width="0.95" stroke-linejoin="round" />
+      <path d="M33,-40.5 L42,-36 L44,-28 L38,-28 L29,-33.5 Z"
+            fill="url(#scuteBevelGrad)" stroke="#1a210a" stroke-width="0.95" stroke-linejoin="round" />
+      <path d="M38,-28 L44,-28 L50,-22 L47,-16 L37,-19 Z"
+            fill="url(#scuteBevelGrad)" stroke="#1a210a" stroke-width="1" stroke-linejoin="round" />
+      <path d="M7,-16.5 L16,-17 M16,-17 L16,-12 M21,-19 L24,-12 M29,-15.5 L31,-11.5 M37,-19 L39,-12 M47,-16 L45,-12"
+            stroke="#1a210a" stroke-width="0.95" opacity="0.7" fill="none" />
+      <ellipse cx="24" cy="-34" rx="11" ry="4.5" transform="rotate(-14 24 -34)"
+               fill="#d2e298" opacity="0.24" />
+      <path d="M6,-15 C18,-10.5 41,-10.5 52,-15.5 L52,-11 L6,-11 Z"
+            fill="#161c0a" opacity="0.38" />
+    </g>
+
+    <path d="M8,-15 C7,-29.5 15,-42.5 29,-42.5 C43.5,-42.5 51.5,-30 50.5,-15.5 C41,-12.2 18,-12.2 8,-15 Z"
+          fill="none" stroke="#1a210a" stroke-width="1.35" />
+    <path d="M10.5,-14.6 C20,-12 39.5,-12 48.5,-15" fill="none" stroke="#a6ba6c" stroke-width="1" opacity="0.45" stroke-linecap="round" />
+  </g>
+
+  <!-- Wordmark -->
+  <text x="190" y="112" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2.2" fill="#e08d47">Eré Ìjàpá</text>
+
+  <!-- Delicate Bottom Àdìrẹ Trim -->
+  <rect x="28" y="149" width="624" height="8" fill="url(#adireDiamonds)" opacity="0.42" />
+</svg>
