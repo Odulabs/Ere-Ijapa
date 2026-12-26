@@ -99,6 +99,16 @@
           <circle id="moonDisc" cx="722" cy="58" r="16" fill="var(--moon-fill)" mask="url(#crescentMask)" class="t-fill" />
         </g>
 
+        <!-- Pale matte Harmattan sun (visible only in Òsán, behind dust haze) -->
+        <g id="osanSunGroup" style="pointer-events: none;">
+          <circle id="sunGlow" cx="722" cy="58" r="34" fill="#e6cf98" opacity="0.22" />
+          <circle id="sunMid"  cx="722" cy="58" r="24" fill="#efe0b8" opacity="0.36" />
+          <circle id="sunCore" cx="722" cy="58" r="16.5" fill="#f5e9c8" stroke="#d8c088" stroke-width="0.6" />
+        </g>
+
+        <!-- Very faint distant birds gliding far behind the Harmattan haze -->
+        <g id="layerOsanBirds" style="pointer-events: none;"></g>
+
         <!-- Clouds (Harmattan wisps) -->
         <g id="layerClouds"></g>
 
@@ -123,6 +133,7 @@
         </g>
         <g id="layerFireflies" style="pointer-events: none;"></g>
         <g id="layerHarmattan"></g>
+        <g id="layerOsanLeaves" style="pointer-events: none;"></g>
         <g id="layerRain"></g>
         <g id="layerLightning" style="pointer-events: none;">
           <rect id="lightningFlash" x="0" y="0" width="900" height="228" fill="#e8eeff" opacity="0" />

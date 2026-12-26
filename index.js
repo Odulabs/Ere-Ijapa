@@ -54,6 +54,11 @@
     const moonDisc = document.getElementById("moonDisc");
     const moonCutout = document.getElementById("moonCutout");
     const moonGlow = document.getElementById("moonGlow");
+    const sunGlow = document.getElementById("sunGlow");
+    const sunMid = document.getElementById("sunMid");
+    const sunCore = document.getElementById("sunCore");
+    const layerOsanBirds = document.getElementById("layerOsanBirds");
+    const layerOsanLeaves = document.getElementById("layerOsanLeaves");
 
     const playerEl = document.getElementById("player");
     const playerShadow = document.getElementById("playerShadow");
@@ -106,6 +111,9 @@
       currentMoonX = vbX + vbW * 0.8;
       moonDisc.setAttribute("cx", currentMoonX.toFixed(1));
       moonGlow.setAttribute("cx", currentMoonX.toFixed(1));
+      if (sunGlow) sunGlow.setAttribute("cx", currentMoonX.toFixed(1));
+      if (sunMid)  sunMid.setAttribute("cx", currentMoonX.toFixed(1));
+      if (sunCore) sunCore.setAttribute("cx", currentMoonX.toFixed(1));
       moonCutout.setAttribute("cx", (currentMoonX + (harvestMoonUnlocked ? 53 : 8)).toFixed(1));
 
       hudBanner.setAttribute("x", (vbX + vbW * 0.5).toFixed(1));
@@ -213,6 +221,7 @@
     let delaySend = null;
     let noiseBuffer = null;
     let rainGain = null;
+    let windGain = null;
     let musicTimer = null;
     let musicPlaying = false;
     let musicBar = 0;
@@ -335,6 +344,64 @@
         rainLow.connect(rainGain);
         rainGain.connect(audioCtx.destination);
         rainSource.start();
+
+         // Audible dry Harmattan wind bed with rolling frequency + volume gusts (Òsán)
+        const wLen = Math.floor(audioCtx.sampleRate * 3.5);
+        const windBuffer = audioCtx.createBuffer(1, wLen, audioCtx.sampleRate);
+        const wData = windBuffer.getChannelData(0);
+        let wp0 = 0, wp1 = 0, wp2 = 0;
+        for (let i = 0; i < wLen; i++) {
+          const white = Math.random() * 2 - 1;
+          wp0 = 0.996 * wp0 + white * 0.035;
+          wp1 = 0.980 * wp1 + white * 0.045;
+          wp2 = 0.930 * wp2 + white * 0.06;
+          // Direct airy whisper component keeps it crisp on phone & laptop speakers
+          wData[i] = (wp0 + wp1 + wp2 + white * 0.045) * 2.2;
+        }
+
+        const windSource = audioCtx.createBufferSource();
+        windSource.buffer = windBuffer;
+        windSource.loop = true;
+
+        // Broader airy bandpass centered in clear speaker range (520Hz ↔ 1240Hz)
+        const windFilter = audioCtx.createBiquadFilter();
+        windFilter.type = "bandpass";
+        windFilter.frequency.value = 880;
+        windFilter.Q.value = 0.72;
+
+        // Gentle ceiling so it stays dry & smooth, never harsh static
+        const windLow = audioCtx.createBiquadFilter();
+        windLow.type = "lowpass";
+        windLow.frequency.value = 2400;
+
+        // Dynamic gust swell stage (makes the wind rise & fall naturally every ~4.5s)
+        const windSwell = audioCtx.createGain();
+        windSwell.gain.value = 0.78;
+
+        const windLfo = audioCtx.createOscillator();
+        windLfo.type = "sine";
+        windLfo.frequency.value = 0.22;
+
+        const windFreqDepth = audioCtx.createGain();
+        windFreqDepth.gain.value = 360;
+        windLfo.connect(windFreqDepth);
+        windFreqDepth.connect(windFilter.frequency);
+
+        const windVolDepth = audioCtx.createGain();
+        windVolDepth.gain.value = 0.28;
+        windLfo.connect(windVolDepth);
+        windVolDepth.connect(windSwell.gain);
+        windLfo.start();
+
+        windGain = audioCtx.createGain();
+        windGain.gain.value = 0.0001;
+
+        windSource.connect(windFilter);
+        windFilter.connect(windLow);
+        windLow.connect(windSwell);
+        windSwell.connect(windGain);
+        windGain.connect(audioCtx.destination);
+        windSource.start();
       }
       if (audioCtx.state === "suspended") {
         audioCtx.resume().catch(() => {});
@@ -533,6 +600,7 @@
       musicMaster.gain.setTargetAtTime(0.68, ctx.currentTime, 0.14);
       setRainAudio(activeCycle.id === "oru", 0.45);
       setCricketsAudio(activeCycle.id === "ale");
+      setWindAudio(activeCycle.id === "osan", 0.55);
       musicScheduler();
     }
 
@@ -543,6 +611,13 @@
       rainGain.gain.setTargetAtTime(target, audioCtx.currentTime, fadeSec);
     }
 
+    function setWindAudio(active, fadeSec = 0.65) {
+      if (!audioCtx || !windGain) return;
+      const target = active ? 0.040: 0.0001; // tweak 0.14 up/down for louder/softer breeze
+      windGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      windGain.gain.setTargetAtTime(target, audioCtx.currentTime, fadeSec);
+    }
+
     function stopMusic(fadeSec = 0.08) {
       musicPlaying = false;
       clearTimeout(musicTimer);
@@ -551,6 +626,7 @@
         musicMaster.gain.setTargetAtTime(0.0001, audioCtx.currentTime, fadeSec);
       }
       setRainAudio(false, fadeSec);
+      setWindAudio(false, fadeSec);
       setCricketsAudio(false);
     }
 
@@ -713,6 +789,8 @@
       }
       initRain();
       initHarmattan();
+      initOsanLeaves();
+      initOsanBirds();
       initFireflies();
     }
 
@@ -1012,6 +1090,145 @@
         }
 
         m.node.setAttribute("transform", `translate(${m.x.toFixed(1)}, ${bobY.toFixed(1)})`);
+      }
+    }
+
+    /* =====================================================================
+       ÒSÁN ATMOSPHERE: Tumbling Dry Leaves & Distant Faint Birds
+       ===================================================================== */
+    const osanLeaves = [];
+    const osanBirds = [];
+    let osanBirdFlockCooldown = 3.5;
+    let osanBirdTimer = 0;
+
+    function initOsanLeaves() {
+      if (!layerOsanLeaves) return;
+      layerOsanLeaves.innerHTML = "";
+      osanLeaves.length = 0;
+
+      const leafColors = ["#a96c38", "#8e5529", "#c28446", "#9d6b3b"];
+
+      // 8 tiny warm-brown dry leaves tumbling across the Harmattan road
+      for (let i = 0; i < 8; i++) {
+        const g = el("g", {}, layerOsanLeaves);
+        const col = leafColors[i % leafColors.length];
+        el("path", {
+          d: "M-5,0 C-2,-3.2 2.5,-3.2 5.5,0 C2.5,3.2 -2,3.2 -5,0 Z",
+          fill: col,
+          opacity: (0.68 + Math.random() * 0.22).toFixed(2)
+        }, g);
+        el("line", {
+          x1: -4, y1: 0, x2: 4, y2: 0,
+          stroke: "#5c361a", "stroke-width": 0.6, opacity: "0.6"
+        }, g);
+
+        osanLeaves.push({
+          node: g,
+          x: Math.random() * (VIEW_W + 80),
+          baseY: GROUND_Y - 8 - Math.random() * 68,
+          speedFactor: 0.45 + Math.random() * 0.28,
+          scale: 0.72 + Math.random() * 0.48,
+          rot: Math.random() * 360,
+          rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (110 + Math.random() * 140),
+          waveAmp: 8 + Math.random() * 12,
+          waveSpeed: 1.5 + Math.random() * 1.3,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function updateOsanLeaves(dt, currentSpeed) {
+      if (!layerOsanLeaves) return;
+      for (const l of osanLeaves) {
+        l.phase += dt * l.waveSpeed;
+        l.rot += l.rotSpeed * dt;
+        l.x -= currentSpeed * l.speedFactor * dt;
+        const y = Math.min(GROUND_Y - 3, l.baseY + Math.sin(l.phase) * l.waveAmp);
+
+        if (l.x < -30) {
+          l.x = VIEW_W + 25 + Math.random() * 70;
+          l.baseY = GROUND_Y - 12 - Math.random() * 78;
+        }
+
+        l.node.setAttribute(
+          "transform",
+          `translate(${l.x.toFixed(1)}, ${y.toFixed(1)}) rotate(${l.rot.toFixed(1)}) scale(${l.scale.toFixed(2)})`
+        );
+      }
+    }
+
+    function initOsanBirds() {
+      if (!layerOsanBirds) return;
+      layerOsanBirds.innerHTML = "";
+      osanBirds.length = 0;
+
+      // 4 faint tiny distant bird silhouettes gliding far behind the haze
+      const offsets = [
+        { ox: 0,  oy: 0,  s: 1.0 },
+        { ox: 18, oy: -9, s: 0.85 },
+        { ox: 26, oy: 8,  s: 0.78 },
+        { ox: 44, oy: -2, s: 0.7 }
+      ];
+
+      for (const off of offsets) {
+        const path = el("path", {
+          d: "M-6,1 Q-3,-3 0,0 Q3,-3 6,1",
+          fill: "none",
+          stroke: "#7c735f",
+          "stroke-width": 1.35,
+          "stroke-linecap": "round",
+          opacity: "0.42"
+        }, layerOsanBirds);
+
+        osanBirds.push({
+          node: path,
+          x: -100,
+          y: 68,
+          ox: off.ox,
+          oy: off.oy,
+          scale: off.s,
+          active: false,
+          flapPhase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function launchOsanBirdFlock() {
+      const vb = stage.getAttribute("viewBox").split(" ").map(Number);
+      const vbX = vb[0] || 0;
+      const vbW = vb[2] || VIEW_W;
+      const startX = vbX + vbW + 25;
+      const baseY = 44 + Math.random() * 42;
+
+      for (const b of osanBirds) {
+        b.x = startX + b.ox;
+        b.y = baseY + b.oy;
+        b.active = true;
+      }
+    }
+
+    function updateOsanBirds(dt) {
+      let anyActive = false;
+      osanBirdTimer += dt;
+
+      for (const b of osanBirds) {
+        if (!b.active) continue;
+        anyActive = true;
+        b.x -= 48 * dt;
+        const y = b.y + Math.sin(osanBirdTimer * 1.4 + b.flapPhase) * 2.4;
+        const wingY = -3 + Math.sin(osanBirdTimer * 5.2 + b.flapPhase) * 2.6;
+        b.node.setAttribute("d", `M-6,1 Q-3,${wingY.toFixed(1)} 0,0 Q3,${wingY.toFixed(1)} 6,1`);
+        b.node.setAttribute("transform", `translate(${b.x.toFixed(1)}, ${y.toFixed(1)}) scale(${b.scale})`);
+
+        if (b.x < -60) b.active = false;
+      }
+
+      if (!anyActive && mode === "playing" && activeCycle.id === "osan") {
+        osanBirdFlockCooldown -= dt;
+        if (osanBirdFlockCooldown <= 0) {
+          launchOsanBirdFlock();
+          osanBirdFlockCooldown = 8 + Math.random() * 6; // peaceful flock every 8–14s
+        }
       }
     }
 
@@ -1533,6 +1750,10 @@
         harmattanFadeTimer = 1.15;
       }
 
+      if (!wasOsan && activeCycle.id === "osan") {
+        osanBirdFlockCooldown = 2.0 + Math.random() * 2.0;
+      }
+
       const wasAle = activeCycle.id === "ale";
       activeCycle = CYCLES[cycleIdx % CYCLES.length];
 
@@ -1556,8 +1777,12 @@
         setRainAudio(activeCycle.id === "oru", 0.55);
       }
       if (musicPlaying) {
+        setWindAudio(activeCycle.id === "osan", 0.65);
+      }
+      if (musicPlaying) {
         setCricketsAudio(activeCycle.id === "ale");
       }
+      
     }
 
     function updateMoon(isFull) {
@@ -1644,7 +1869,7 @@
       speedCfg = SPEED_MODES[store.speedMode];
       mode = "playing";
       speed = speedCfg.start;
-      score = 4150;
+      score = 1200;
       lastMilestoneHundred = 0;
       lastCycleIndex = 0;
       harvestMoonUnlocked = false;
@@ -1662,7 +1887,9 @@
       player.animTimer = 0;
       player.legFrame = 0;
 
-      applyCycle(0); // Start in Àlẹ́ (indigo-blue evening)
+      applyCycle(1); // Start in Àlẹ́ (indigo-blue evening)
+      osanBirdFlockCooldown = 2.0 + Math.random() * 2.0;
+      for (const b of osanBirds) b.active = false;
       clearAleAtmosphere();
       shootingStarCooldown = 2.8 + Math.random() * 2.0;
       owlDir = Math.random() < 0.5 ? -1 : 1;
@@ -1979,6 +2206,8 @@
           harmattanFadeTimer = Math.max(0, harmattanFadeTimer - dt);
         }
         updateHarmattan(dt, currentSpeed);
+        updateOsanLeaves(dt, currentSpeed);
+        updateOsanBirds(dt);
       }
 
       if (activeCycle.id === "oru" || thunderFlashTimer > 0) {

@@ -454,8 +454,23 @@ html[data-cycle="osan"] #layerHarmattan {
   transition: opacity 1.1s ease;
 }
 
+/* Hide crescent moon during Òsán; fade in pale Harmattan sun, distant birds & dry leaves */
 html[data-cycle="osan"] #moonGroup {
-  opacity: 0.25;
+  opacity: 0;
+}
+
+#osanSunGroup,
+#layerOsanBirds,
+#layerOsanLeaves {
+  opacity: 0;
+  transition: opacity 1.1s ease;
+  pointer-events: none;
+}
+
+html[data-cycle="osan"] #osanSunGroup,
+html[data-cycle="osan"] #layerOsanBirds,
+html[data-cycle="osan"] #layerOsanLeaves {
+  opacity: 1;
 }
 
 /* Soft fireflies visible only during Àlẹ́ (indigo evening) */
