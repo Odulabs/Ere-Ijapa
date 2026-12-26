@@ -38,6 +38,8 @@
     const layerStars = document.getElementById("layerStars");
     const layerClouds = document.getElementById("layerClouds");
     const layerFarScenery = document.getElementById("layerFarScenery");
+    const layerHarmattan = document.getElementById("layerHarmattan");
+    const layerRain = document.getElementById("layerRain");
     const layerGroundDetails = document.getElementById("layerGroundDetails");
     const layerObstacles = document.getElementById("layerObstacles");
     const layerParticles = document.getElementById("layerParticles");
@@ -654,6 +656,183 @@
         }, layerGroundDetails);
         groundBits.push({ node: dash, x, w });
       }
+      initRain();
+      initHarmattan();
+    }
+
+    const raindrops = [];
+    const rainSplashes = [];
+    let rainFadeTimer = 0;
+
+    function initRain() {
+      if (!layerRain) return;
+      layerRain.innerHTML = "";
+      raindrops.length = 0;
+      rainSplashes.length = 0;
+
+      // 38 soft diagonal rain streaks
+      for (let i = 0; i < 38; i++) {
+        const len = 10 + Math.random() * 11;
+        const drop = el("line", {
+          x1: 0,
+          y1: 0,
+          x2: -len * 0.32,
+          y2: len,
+          stroke: "var(--star-fill)",
+          "stroke-width": 0.9 + Math.random() * 0.5,
+          "stroke-linecap": "round",
+          opacity: (0.18 + Math.random() * 0.24).toFixed(2)
+        }, layerRain);
+
+        raindrops.push({
+          node: drop,
+          x: Math.random() * (VIEW_W + 120),
+          y: Math.random() * GROUND_Y,
+          vy: 330 + Math.random() * 190
+        });
+      }
+
+      // 10 tiny ground splashes along the road line
+      for (let i = 0; i < 10; i++) {
+        const splash = el("ellipse", {
+          cx: 0,
+          cy: GROUND_Y,
+          rx: 2,
+          ry: 1,
+          fill: "none",
+          stroke: "var(--horizon-stroke)",
+          "stroke-width": 0.9,
+          opacity: 0
+        }, layerRain);
+
+        rainSplashes.push({
+          node: splash,
+          x: Math.random() * VIEW_W,
+          age: Math.random() * 0.35,
+          life: 0.32 + Math.random() * 0.16,
+          active: false
+        });
+      }
+    }
+
+    function updateRain(dt, currentSpeed) {
+      if (!layerRain) return;
+      const windX = -(70 + currentSpeed * 0.24);
+
+      for (const d of raindrops) {
+        d.x += windX * dt;
+        d.y += d.vy * dt;
+
+        if (d.y > GROUND_Y || d.x < -30) {
+          if (d.y > GROUND_Y && d.x >= 0 && d.x <= VIEW_W) {
+            const free = rainSplashes.find(s => !s.active);
+            if (free) {
+              free.active = true;
+              free.x = d.x;
+              free.age = 0;
+            }
+          }
+          d.x = Math.random() * (VIEW_W + 180);
+          d.y = -18 - Math.random() * 40;
+        }
+
+        d.node.setAttribute("transform", `translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)})`);
+      }
+
+      for (const s of rainSplashes) {
+        if (!s.active) continue;
+        s.age += dt;
+        if (s.age >= s.life) {
+          s.active = false;
+          s.node.setAttribute("opacity", "0");
+          continue;
+        }
+        const p = s.age / s.life;
+        s.node.setAttribute("cx", s.x.toFixed(1));
+        s.node.setAttribute("rx", (2 + p * 6.5).toFixed(1));
+        s.node.setAttribute("ry", (0.8 + p * 1.6).toFixed(1));
+        s.node.setAttribute("opacity", ((1 - p) * 0.38).toFixed(2));
+      }
+    }
+
+    const harmattanMotes = [];
+    let harmattanFadeTimer = 0;
+
+    function initHarmattan() {
+      if (!layerHarmattan) return;
+      layerHarmattan.innerHTML = "";
+      harmattanMotes.length = 0;
+
+      // Soft atmospheric veil over distant trees, huts, and clouds
+      el("rect", {
+        x: -10,
+        y: 0,
+        width: VIEW_W + 20,
+        height: GROUND_Y,
+        fill: "url(#harmattanGrad)"
+      }, layerHarmattan);
+
+      // Subtle low horizon mist band for depth
+      el("rect", {
+        x: -10,
+        y: GROUND_Y - 58,
+        width: VIEW_W + 20,
+        height: 58,
+        fill: "#d9c7a0",
+        opacity: 0.26
+      }, layerHarmattan);
+
+      // 18 gentle drifting dusty wisps & motes
+      for (let i = 0; i < 18; i++) {
+        const isWisp = i % 3 === 0;
+        let node;
+        if (isWisp) {
+          const w = 36 + Math.random() * 52;
+          node = el("line", {
+            x1: 0,
+            y1: 0,
+            x2: w,
+            y2: 0,
+            stroke: "#f6ecd4",
+            "stroke-width": 1.6 + Math.random() * 1.8,
+            "stroke-linecap": "round",
+            opacity: (0.14 + Math.random() * 0.14).toFixed(2)
+          }, layerHarmattan);
+        } else {
+          node = el("circle", {
+            cx: 0,
+            cy: 0,
+            r: 1.1 + Math.random() * 1.6,
+            fill: "#c9b386",
+            opacity: (0.18 + Math.random() * 0.22).toFixed(2)
+          }, layerHarmattan);
+        }
+
+        harmattanMotes.push({
+          node,
+          x: Math.random() * (VIEW_W + 100),
+          y: 28 + Math.random() * (GROUND_Y - 38),
+          speedFactor: isWisp ? 0.28 + Math.random() * 0.16 : 0.36 + Math.random() * 0.22,
+          driftY: 4 + Math.random() * 6,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function updateHarmattan(dt, currentSpeed) {
+      if (!layerHarmattan) return;
+      for (const m of harmattanMotes) {
+        m.phase += dt * 1.2;
+        m.x -= currentSpeed * m.speedFactor * dt;
+        const bobY = m.y + Math.sin(m.phase) * m.driftY;
+
+        if (m.x < -100) {
+          m.x = VIEW_W + 20 + Math.random() * 90;
+          m.y = 28 + Math.random() * (GROUND_Y - 38);
+        }
+
+        m.node.setAttribute("transform", `translate(${m.x.toFixed(1)}, ${bobY.toFixed(1)})`);
+      }
     }
 
     function createSceneryNode(type) {
@@ -892,7 +1071,15 @@
     }
 
     function applyCycle(cycleIdx) {
+      const wasOru = activeCycle.id === "oru";
+      const wasOsan = activeCycle.id === "osan";
       activeCycle = CYCLES[cycleIdx % CYCLES.length];
+      if (wasOru && activeCycle.id !== "oru") {
+        rainFadeTimer = 1.0;
+      }
+      if (wasOsan && activeCycle.id !== "osan") {
+        harmattanFadeTimer = 1.15;
+      }
       htmlEl.setAttribute("data-cycle", activeCycle.id);
       if (audioCtx && musicFilter) {
         musicFilter.frequency.cancelScheduledValues(audioCtx.currentTime);
@@ -1114,8 +1301,8 @@
         wingDownNodes: type === "bird" ? node.querySelectorAll('[data-wing="down"]') : null
       });
 
-      const minGapPx = Math.max(210, speed * 0.62);
-      const extraGapPx = Math.random() * (speed * 0.56 + 130);
+      const minGapPx = Math.min(440, Math.max(210, speed * 0.6));
+      const extraGapPx = Math.random() * Math.min(180, speed * 0.25 + 100);
       spawnCooldown = (minGapPx + extraGapPx) / speed;
     }
 
@@ -1297,7 +1484,21 @@
       for (const g of groundBits) {
         g.x -= currentSpeed * dt;
         if (g.x < -30) g.x = VIEW_W + 10 + Math.random() * 40;
-        g.node.setAttribute("transform", `translate(${g.x.toFixed(1)}, 0)`);
+       g.node.setAttribute("transform", `translate(${g.x.toFixed(1)}, 0)`);
+      }
+
+      if (activeCycle.id === "oru" || rainFadeTimer > 0) {
+        if (activeCycle.id !== "oru") {
+          rainFadeTimer = Math.max(0, rainFadeTimer - dt);
+        }
+        updateRain(dt, currentSpeed);
+      }
+
+      if (activeCycle.id === "osan" || harmattanFadeTimer > 0) {
+        if (activeCycle.id !== "osan") {
+          harmattanFadeTimer = Math.max(0, harmattanFadeTimer - dt);
+        }
+        updateHarmattan(dt, currentSpeed);
       }
     }
 

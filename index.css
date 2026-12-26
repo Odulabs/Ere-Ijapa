@@ -422,3 +422,38 @@ button:focus-visible {
         transition: none;
     }
 }
+
+/* Soft rain visible only during Òru (midnight) */
+#layerRain {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+html[data-cycle="oru"] #layerRain {
+  opacity: 1;
+}
+
+html[data-cycle="oru"] #layerStars {
+  opacity: 0.18;
+  transition: opacity 0.9s ease;
+}
+
+/* Soft dusty Harmattan haze visible only during Òsán (daytime) */
+#layerHarmattan {
+  opacity: 0;
+  transition: opacity 1.1s ease;
+  pointer-events: none;
+}
+
+html[data-cycle="osan"] #layerHarmattan {
+  opacity: 1;
+}
+
+#moonGroup {
+  transition: opacity 1.1s ease;
+}
+
+html[data-cycle="osan"] #moonGroup {
+  opacity: 0.25;
+}

@@ -73,6 +73,13 @@
           <clipPath id="shellClipDuck">
             <path d="M4,-5 C3.5,-17 14,-25 30,-25 C46,-25 56,-17 55,-5 C43,-2.5 16,-2.5 4,-5 Z" />
           </clipPath>
+
+          <!-- Dusty golden-sand Harmattan haze (thicker near the horizon) -->
+          <linearGradient id="harmattanGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e5d7b8" stop-opacity="0.14" />
+            <stop offset="55%" stop-color="#dfd0ae" stop-opacity="0.42" />
+            <stop offset="100%" stop-color="#d6c39b" stop-opacity="0.74" />
+          </linearGradient>
         </defs>
 
         <!-- Sky backdrop -->
@@ -92,6 +99,8 @@
 
         <!-- Distant Horizon Scenery (Ìrókò trees, palm trees, thatched compound roofs) -->
         <g id="layerFarScenery"></g>
+        <g id="layerHarmattan"></g>
+        <g id="layerRain"></g>
 
         <!-- Ground strip (laterite road — ọ̀nà) -->
         <rect x="0" y="228" width="900" height="52" fill="var(--ground-fill)" class="t-fill" />
