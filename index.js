@@ -36,6 +36,11 @@
     const htmlEl = document.documentElement;
     const stage = document.getElementById("stage");
     const layerStars = document.getElementById("layerStars");
+    const shootingStar = document.getElementById("shootingStar");
+    const layerFireflies = document.getElementById("layerFireflies");
+    const owlSprite = document.getElementById("owlSprite");
+    const owlWingUp = document.getElementById("owlWingUp");
+    const owlWingDown = document.getElementById("owlWingDown");
     const layerClouds = document.getElementById("layerClouds");
     const layerFarScenery = document.getElementById("layerFarScenery");
     const layerHarmattan = document.getElementById("layerHarmattan");
@@ -527,6 +532,7 @@
       musicMaster.gain.cancelScheduledValues(ctx.currentTime);
       musicMaster.gain.setTargetAtTime(0.68, ctx.currentTime, 0.14);
       setRainAudio(activeCycle.id === "oru", 0.45);
+      setCricketsAudio(activeCycle.id === "ale");
       musicScheduler();
     }
 
@@ -545,6 +551,7 @@
         musicMaster.gain.setTargetAtTime(0.0001, audioCtx.currentTime, fadeSec);
       }
       setRainAudio(false, fadeSec);
+      setCricketsAudio(false);
     }
 
     function sfxTone(f1, f2, dur, type = "triangle", peak = 0.12, delay = 0) {
@@ -642,10 +649,11 @@
         [372, 38, 1.3], [442, 70, 0.9], [520, 26, 1.4], [585, 56, 1.1],
         [652, 30, 1.0], [786, 82, 1.3], [835, 36, 1.2], [872, 76, 1.0]
       ];
-      for (const [x, y, r] of starCoords) {
-        const s = el("circle", { cx: x, cy: y, r, fill: "var(--star-fill)", class: "t-fill" }, layerStars);
+      starCoords.forEach(([x, y, r], idx) => {
+        const twinkle = idx % 3 === 0 ? " twinkle-a" : idx % 3 === 1 ? " twinkle-b" : idx % 5 === 0 ? " twinkle-c" : "";
+        const s = el("circle", { cx: x, cy: y, r, fill: "var(--star-fill)", class: `t-fill${twinkle}` }, layerStars);
         stars.push({ node: s, x, y, speed: 6 + Math.random() * 5 });
-      }
+      });
 
       layerClouds.innerHTML = "";
       clouds.length = 0;
@@ -705,6 +713,7 @@
       }
       initRain();
       initHarmattan();
+      initFireflies();
     }
 
     const raindrops = [];
@@ -1006,6 +1015,271 @@
       }
     }
 
+    /* =====================================================================
+       ÀLẸ́ ATMOSPHERE: Fireflies, Shooting Star, Crickets & Distant Owl
+       ===================================================================== */
+    const fireflies = [];
+    let fireflyFadeTimer = 0;
+
+    let shootingStarCooldown = 3.2;
+    let shootingStarLife = 0;
+    let shootingStarX = 0;
+    let shootingStarY = 0;
+    let shootingStarVX = -280;
+    let shootingStarVY = 104;
+
+    let cricketTimer = null;
+    let cricketsActive = false;
+    let owlCooldown = 3.5;
+    let owlDir = Math.random() < 0.5 ? -1 : 1; // -1 = right→left, 1 = left→right
+
+    function initFireflies() {
+      if (!layerFireflies) return;
+      layerFireflies.innerHTML = "";
+      fireflies.length = 0;
+
+      // 18 warm golden fireflies (dánádáná) drifting near trees & road
+      for (let i = 0; i < 18; i++) {
+        const g = el("g", { opacity: "0" }, layerFireflies);
+        el("circle", {
+          cx: 0,
+          cy: 0,
+          r: (4.2 + Math.random() * 2.4).toFixed(1),
+          fill: "#ffca63",
+          opacity: "0.22"
+        }, g);
+        el("circle", {
+          cx: 0,
+          cy: 0,
+          r: (1.2 + Math.random() * 0.7).toFixed(1),
+          fill: "#fff2c2",
+          opacity: "0.95"
+        }, g);
+
+        fireflies.push({
+          node: g,
+          x: Math.random() * VIEW_W,
+          baseY: GROUND_Y - 12 - Math.random() * 78,
+          speedFactor: 0.16 + Math.random() * 0.16,
+          bobAmp: 4 + Math.random() * 7,
+          bobSpeed: 0.9 + Math.random() * 0.8,
+          bobPhase: Math.random() * Math.PI * 2,
+          glowPhase: Math.random() * Math.PI * 2,
+          glowSpeed: 1.4 + Math.random() * 1.4
+        });
+      }
+    }
+
+    function updateFireflies(dt, currentSpeed) {
+      if (!layerFireflies) return;
+      for (const f of fireflies) {
+        f.bobPhase += dt * f.bobSpeed;
+        f.glowPhase += dt * f.glowSpeed;
+        f.x -= currentSpeed * f.speedFactor * dt;
+
+        if (f.x < -20) {
+          f.x = VIEW_W + 15 + Math.random() * 40;
+          f.baseY = GROUND_Y - 12 - Math.random() * 78;
+        }
+
+        const y = f.baseY + Math.sin(f.bobPhase) * f.bobAmp;
+        // Soft organic pulse on and off
+        const rawGlow = (Math.sin(f.glowPhase) + 1) * 0.5;
+        const glow = Math.pow(rawGlow, 1.8) * 0.92;
+
+        f.node.setAttribute("transform", `translate(${f.x.toFixed(1)}, ${y.toFixed(1)})`);
+        f.node.setAttribute("opacity", glow.toFixed(2));
+      }
+    }
+
+    function triggerShootingStar() {
+      if (!shootingStar) return;
+      // Spawn inside the currently visible viewBox so mobile players see it too
+      const vb = stage.getAttribute("viewBox").split(" ").map(Number);
+      const vbX = vb[0] || 0;
+      const vbW = vb[2] || VIEW_W;
+      shootingStarX = vbX + vbW * (0.48 + Math.random() * 0.42);
+      shootingStarY = 18 + Math.random() * 42;
+      shootingStarVX = -(260 + Math.random() * 70);
+      shootingStarVY = 92 + Math.random() * 28;
+      shootingStarLife = 0.85;
+    }
+
+    function clearShootingStar() {
+      shootingStarLife = 0;
+      if (shootingStar) shootingStar.setAttribute("opacity", "0");
+    }
+
+    function updateShootingStar(dt) {
+      if (shootingStarLife > 0) {
+        shootingStarLife = Math.max(0, shootingStarLife - dt);
+        shootingStarX += shootingStarVX * dt;
+        shootingStarY += shootingStarVY * dt;
+
+        const progress = 1 - shootingStarLife / 0.85;
+        const op = progress < 0.2 ? progress / 0.2 : Math.max(0, (1 - progress) / 0.8);
+
+        if (shootingStar) {
+          shootingStar.setAttribute("transform", `translate(${shootingStarX.toFixed(1)}, ${shootingStarY.toFixed(1)})`);
+          shootingStar.setAttribute("opacity", (op * 0.92).toFixed(2));
+        }
+      } else if (shootingStar) {
+        shootingStar.setAttribute("opacity", "0");
+      }
+
+      if (mode === "playing" && activeCycle.id === "ale") {
+        shootingStarCooldown -= dt;
+        if (shootingStarCooldown <= 0) {
+          triggerShootingStar();
+          shootingStarCooldown = 8 + Math.random() * 4; // every 8–12s
+        }
+      }
+    }
+
+    // Audible yet cozy evening crickets (ìrẹ̀) — warm 4-beat trill
+    function playCricketChirp() {
+      const ctx = ensureAudio();
+      if (!ctx || !sfxBus || !cricketsActive) return;
+
+      const baseFreq = 3280 + Math.random() * 260;
+      const now = ctx.currentTime;
+
+      for (let i = 0; i < 4; i++) {
+        const start = now + i * 0.048;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(baseFreq, start);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(0.065, start + 0.006); // tweak 0.065 for volume
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.032);
+
+        osc.connect(gain);
+        gain.connect(sfxBus);
+        osc.start(start);
+        osc.stop(start + 0.036);
+      }
+    }
+
+    function scheduleCricketLoop() {
+      clearTimeout(cricketTimer);
+      if (!cricketsActive) return;
+      playCricketChirp();
+      const nextMs = 800 + Math.random() * 750;
+      cricketTimer = setTimeout(scheduleCricketLoop, nextMs);
+    }
+
+    function setCricketsAudio(active) {
+      if (active && !cricketsActive) {
+        cricketsActive = true;
+        cricketTimer = setTimeout(scheduleCricketLoop, 350 + Math.random() * 350);
+      } else if (!active && cricketsActive) {
+        cricketsActive = false;
+        clearTimeout(cricketTimer);
+      }
+    }
+
+    // Gliding owl visual (òwìwí) state
+    let owlFlyLife = 0;
+    const OWL_FLY_DUR = 3.4;
+    let owlX = 0;
+    let owlY = 58;
+    let owlFlapTimer = 0;
+    let owlWingsUp = true;
+
+    function launchOwlVisual() {
+      if (!owlSprite) return;
+      const vb = stage.getAttribute("viewBox").split(" ").map(Number);
+      const vbX = vb[0] || 0;
+      const vbW = vb[2] || VIEW_W;
+      // Always flip direction from the previous owl
+      owlDir = -owlDir;
+      owlX = owlDir === -1 ? vbX + vbW + 30 : vbX - 30;
+      owlY = 48 + Math.random() * 28;
+      owlFlyLife = OWL_FLY_DUR;
+      owlFlapTimer = 0;
+      owlWingsUp = true;
+    }
+
+    function clearOwlVisual() {
+      owlFlyLife = 0;
+      if (owlSprite) owlSprite.setAttribute("opacity", "0");
+    }
+
+    function updateOwlVisual(dt) {
+      if (owlFlyLife <= 0 || !owlSprite) return;
+      owlFlyLife = Math.max(0, owlFlyLife - dt);
+
+      const vb = stage.getAttribute("viewBox").split(" ").map(Number);
+      const vbW = vb[2] || VIEW_W;
+      const glideSpeed = (vbW + 90) / OWL_FLY_DUR;
+      owlX += owlDir * glideSpeed * dt;
+      const bobY = owlY + Math.sin((OWL_FLY_DUR - owlFlyLife) * 2.4) * 7;
+
+      owlFlapTimer += dt;
+      if (owlFlapTimer >= 0.36) {
+        owlFlapTimer = 0;
+        owlWingsUp = !owlWingsUp;
+        setSvgVisible(owlWingUp, owlWingsUp);
+        setSvgVisible(owlWingDown, !owlWingsUp);
+      }
+
+      const progress = 1 - owlFlyLife / OWL_FLY_DUR;
+      const op = progress < 0.12 ? progress / 0.12 : progress > 0.85 ? (1 - progress) / 0.15 : 1;
+
+      owlSprite.setAttribute("transform", `translate(${owlX.toFixed(1)}, ${bobY.toFixed(1)}) rotate(${owlDir * 5}) scale(1.05)`);
+      owlSprite.setAttribute("opacity", (op * 0.92).toFixed(2));
+    }
+
+    // Clear, distant wood-owl hoot (òwìwí) — audible on phone & laptop speakers
+    function playOwlHoot() {
+      launchOwlVisual();
+      const ctx = ensureAudio();
+      if (!ctx || !sfxBus) return;
+      const now = ctx.currentTime;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 1200;
+      filter.connect(sfxBus);
+
+      // First soft "hoo"
+      const osc1 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      osc1.type = "triangle";
+      osc1.frequency.setValueAtTime(520, now);
+      osc1.frequency.exponentialRampToValueAtTime(472, now + 0.28);
+      g1.gain.setValueAtTime(0.0001, now);
+      g1.gain.linearRampToValueAtTime(0.18, now + 0.055); // tweak 0.18 for volume
+      g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+      osc1.connect(g1);
+      g1.connect(filter);
+      osc1.start(now);
+      osc1.stop(now + 0.36);
+
+      // Second longer descending "hooo"
+      const t2 = now + 0.50;
+      const osc2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      osc2.type = "triangle";
+      osc2.frequency.setValueAtTime(495, t2);
+      osc2.frequency.exponentialRampToValueAtTime(412, t2 + 0.62);
+      g2.gain.setValueAtTime(0.0001, t2);
+      g2.gain.linearRampToValueAtTime(0.17, t2 + 0.075);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.68);
+      osc2.connect(g2);
+      g2.connect(filter);
+      osc2.start(t2);
+      osc2.stop(t2 + 0.72);
+    }
+
+    function clearAleAtmosphere() {
+      setCricketsAudio(false);
+      clearShootingStar();
+      clearOwlVisual();
+    }
+    
     function createSceneryNode(type) {
       const g = el("g");
       if (type === "iroko") {
@@ -1258,6 +1532,21 @@
       if (wasOsan && activeCycle.id !== "osan") {
         harmattanFadeTimer = 1.15;
       }
+
+      const wasAle = activeCycle.id === "ale";
+      activeCycle = CYCLES[cycleIdx % CYCLES.length];
+
+      if (wasAle && activeCycle.id !== "ale") {
+        fireflyFadeTimer = 1.0;
+        clearShootingStar();
+        clearOwlVisual();
+      }
+      if (!wasAle && activeCycle.id === "ale") {
+        shootingStarCooldown = 2.8 + Math.random() * 2.0;
+        owlPlayedThisAle = false;
+        owlCooldown = 2.5 + Math.random() * 2.0; // arrives 2.5–4.5s into Àlẹ́
+      }
+
       htmlEl.setAttribute("data-cycle", activeCycle.id);
       if (audioCtx && musicFilter) {
         musicFilter.frequency.cancelScheduledValues(audioCtx.currentTime);
@@ -1265,6 +1554,9 @@
       }
       if (musicPlaying) {
         setRainAudio(activeCycle.id === "oru", 0.55);
+      }
+      if (musicPlaying) {
+        setCricketsAudio(activeCycle.id === "ale");
       }
     }
 
@@ -1352,7 +1644,7 @@
       speedCfg = SPEED_MODES[store.speedMode];
       mode = "playing";
       speed = speedCfg.start;
-      score = 1400;
+      score = 4150;
       lastMilestoneHundred = 0;
       lastCycleIndex = 0;
       harvestMoonUnlocked = false;
@@ -1371,6 +1663,10 @@
       player.legFrame = 0;
 
       applyCycle(0); // Start in Àlẹ́ (indigo-blue evening)
+      clearAleAtmosphere();
+      shootingStarCooldown = 2.8 + Math.random() * 2.0;
+      owlDir = Math.random() < 0.5 ? -1 : 1;
+      owlCooldown = 2.5 + Math.random() * 2.0; // arrives 2.5–4.5s into Àlẹ́
       clearThunder();
       updateMoon(false);
       setPlayerPose("run");
@@ -1391,6 +1687,7 @@
     function triggerCrash() {
       mode = "over";
       stopMusic(0.06);
+      clearAleAtmosphere();
       clearThunder();
       sfx.crash();
       setPlayerPose("crash");
@@ -1686,6 +1983,28 @@
 
       if (activeCycle.id === "oru" || thunderFlashTimer > 0) {
         updateThunder(dt);
+      }
+      if (activeCycle.id === "ale" || fireflyFadeTimer > 0) {
+        if (activeCycle.id !== "ale") {
+          fireflyFadeTimer = Math.max(0, fireflyFadeTimer - dt);
+        }
+        updateFireflies(dt, currentSpeed);
+      }
+
+      if (activeCycle.id === "ale" || shootingStarLife > 0) {
+        updateShootingStar(dt);
+      }
+
+      if (mode === "playing" && activeCycle.id === "ale") {
+        owlCooldown -= dt;
+        if (owlCooldown <= 0) {
+          playOwlHoot();
+          owlCooldown = 10 + Math.random() * 5; // 10–15s between passes
+        }
+      }
+
+      if (owlFlyLife > 0) {
+        updateOwlVisual(dt);
       }
     }
 

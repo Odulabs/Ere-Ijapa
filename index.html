@@ -87,6 +87,11 @@
 
         <!-- Stars layer (Àlẹ́ & Òru) -->
         <g id="layerStars"></g>
+        <g id="shootingStar" opacity="0" style="pointer-events: none;">
+          <line x1="0" y1="0" x2="54" y2="-20" stroke="#f7eed6" stroke-width="1.2" stroke-linecap="round" opacity="0.35" />
+          <line x1="0" y1="0" x2="22" y2="-8.2" stroke="#fff9eb" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+          <circle cx="0" cy="0" r="1.8" fill="#fffdf6" />
+        </g>
 
         <!-- Moon (Òṣùpá) — becomes Full Harvest Moon at 99,999 -->
         <g id="moonGroup">
@@ -99,6 +104,24 @@
 
         <!-- Distant Horizon Scenery (Ìrókò trees, palm trees, thatched compound roofs) -->
         <g id="layerFarScenery"></g>
+        <g id="owlSprite" opacity="0" style="pointer-events: none;">
+          <!-- Broad rounded owl wings (slow majestic flap) -->
+          <path id="owlWingUp"
+                d="M-4,-1 C-10,-9 -19,-13 -27,-11 C-22,-5 -14,-1 -4,1 Z M4,-1 C10,-9 19,-13 27,-11 C22,-5 14,-1 4,1 Z"
+                fill="#0b1020" stroke="#3c4f7a" stroke-width="0.9" stroke-linejoin="round" />
+          <path id="owlWingDown" style="display: none;"
+                d="M-4,0 C-11,5 -18,10 -25,11 C-19,4 -12,1 -4,-1 Z M4,0 C11,5 18,10 25,11 C19,4 12,1 4,-1 Z"
+                fill="#0b1020" stroke="#3c4f7a" stroke-width="0.9" stroke-linejoin="round" />
+          <!-- Round owl body -->
+          <ellipse cx="0" cy="2" rx="6.2" ry="7.2" fill="#0b1020" stroke="#3c4f7a" stroke-width="0.9" />
+          <!-- Tufted owl head & ear tufts -->
+          <path d="M-5.2,-4.5 L-6.2,-10.5 L-2,-7.8 C-0.6,-8.2 0.6,-8.2 2,-7.8 L6.2,-10.5 L5.2,-4.5 C4.5,-1.5 2.5,-0.8 0,-0.8 C-2.5,-0.8 -4.5,-1.5 -5.2,-4.5 Z"
+                fill="#0b1020" stroke="#3c4f7a" stroke-width="0.9" stroke-linejoin="round" />
+          <!-- Subtle warm glowing eyes -->
+          <circle cx="-2.2" cy="-4.6" r="1.15" fill="#ffcf70" />
+          <circle cx="2.2" cy="-4.6" r="1.15" fill="#ffcf70" />
+        </g>
+        <g id="layerFireflies" style="pointer-events: none;"></g>
         <g id="layerHarmattan"></g>
         <g id="layerRain"></g>
         <g id="layerLightning" style="pointer-events: none;">
