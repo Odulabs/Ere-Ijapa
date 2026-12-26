@@ -40,6 +40,8 @@
     const layerFarScenery = document.getElementById("layerFarScenery");
     const layerHarmattan = document.getElementById("layerHarmattan");
     const layerRain = document.getElementById("layerRain");
+    const lightningFlash = document.getElementById("lightningFlash");
+    const lightningBolt = document.getElementById("lightningBolt");
     const layerGroundDetails = document.getElementById("layerGroundDetails");
     const layerObstacles = document.getElementById("layerObstacles");
     const layerParticles = document.getElementById("layerParticles");
@@ -205,6 +207,7 @@
     let musicFilter = null;
     let delaySend = null;
     let noiseBuffer = null;
+    let rainGain = null;
     let musicTimer = null;
     let musicPlaying = false;
     let musicBar = 0;
@@ -292,6 +295,41 @@
         noiseBuffer = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
         const nData = noiseBuffer.getChannelData(0);
         for (let i = 0; i < nLen; i++) nData[i] = Math.random() * 2 - 1;
+
+        // Soft looping pink-noise rain bed (only heard during Òru)
+        const rLen = Math.floor(audioCtx.sampleRate * 3.0);
+        const rainBuffer = audioCtx.createBuffer(1, rLen, audioCtx.sampleRate);
+        const rData = rainBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < rLen; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          rData[i] = (b0 + b1 + b2 + white * 0.018) * 1.4;
+        }
+
+        const rainSource = audioCtx.createBufferSource();
+        rainSource.buffer = rainBuffer;
+        rainSource.loop = true;
+
+        const rainBand = audioCtx.createBiquadFilter();
+        rainBand.type = "bandpass";
+        rainBand.frequency.value = 950;
+        rainBand.Q.value = 0.42;
+
+        const rainLow = audioCtx.createBiquadFilter();
+        rainLow.type = "lowpass";
+        rainLow.frequency.value = 2000;
+
+        rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0.0001;
+
+        rainSource.connect(rainBand);
+        rainBand.connect(rainLow);
+        rainLow.connect(rainGain);
+        rainGain.connect(audioCtx.destination);
+        rainSource.start();
       }
       if (audioCtx.state === "suspended") {
         audioCtx.resume().catch(() => {});
@@ -488,7 +526,15 @@
       nextNoteTime = ctx.currentTime + 0.05;
       musicMaster.gain.cancelScheduledValues(ctx.currentTime);
       musicMaster.gain.setTargetAtTime(0.68, ctx.currentTime, 0.14);
+      setRainAudio(activeCycle.id === "oru", 0.45);
       musicScheduler();
+    }
+
+    function setRainAudio(active, fadeSec = 0.55) {
+      if (!audioCtx || !rainGain) return;
+      const target = active ? 0.040 : 0.0001; // change 0.12 up/down for louder/softer rain
+      rainGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      rainGain.gain.setTargetAtTime(target, audioCtx.currentTime, fadeSec);
     }
 
     function stopMusic(fadeSec = 0.08) {
@@ -498,6 +544,7 @@
         musicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
         musicMaster.gain.setTargetAtTime(0.0001, audioCtx.currentTime, fadeSec);
       }
+      setRainAudio(false, fadeSec);
     }
 
     function sfxTone(f1, f2, dur, type = "triangle", peak = 0.12, delay = 0) {
@@ -752,6 +799,130 @@
         s.node.setAttribute("rx", (2 + p * 6.5).toFixed(1));
         s.node.setAttribute("ry", (0.8 + p * 1.6).toFixed(1));
         s.node.setAttribute("opacity", ((1 - p) * 0.38).toFixed(2));
+      }
+    }
+
+    let thunderCooldown = 0;
+    let thunderFlashTimer = 0;
+    let thunderAudioTimer = null;
+
+    function buildBoltPath(startX) {
+      let x = startX;
+      let y = 0;
+      let d = `M${x.toFixed(1)},${y}`;
+      const segments = 6;
+      const stepY = 148 / segments;
+      for (let i = 1; i <= segments; i++) {
+        x += (Math.random() * 2 - 1) * 18;
+        y += stepY + (Math.random() - 0.5) * 8;
+        d += ` L${x.toFixed(1)},${y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function playThunderRumble() {
+      const ctx = ensureAudio();
+      if (!ctx || !sfxBus) return;
+      const dur = 2.4 + Math.random() * 0.7;
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+
+      // Soft low-frequency brown-ish noise for natural rolling thunder
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.04 * white) / 1.04;
+        data[i] = last * 3.2;
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      const now = ctx.currentTime;
+      filter.frequency.setValueAtTime(360, now);
+      filter.frequency.exponentialRampToValueAtTime(85, now + dur);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.26, now + 0.14); // change 0.26 up/down for volume
+      gain.gain.exponentialRampToValueAtTime(0.14, now + dur * 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(sfxBus);
+      src.start(now);
+      src.stop(now + dur + 0.05);
+    }
+
+    function triggerLightning() {
+      if (!lightningFlash || !lightningBolt) return;
+      // Pick X inside the currently visible viewBox so mobile players see it too
+      const vb = stage.getAttribute("viewBox").split(" ").map(Number);
+      const vbX = vb[0] || 0;
+      const vbW = vb[2] || VIEW_W;
+      const boltX = vbX + vbW * (0.22 + Math.random() * 0.62);
+
+      lightningBolt.setAttribute("d", buildBoltPath(boltX));
+      thunderFlashTimer = 0.45;
+
+      // Delay thunder slightly after the flash (distance realism)
+      clearTimeout(thunderAudioTimer);
+      const delayMs = 180 + Math.random() * 170;
+      thunderAudioTimer = setTimeout(() => {
+        if (mode === "playing" && activeCycle.id === "oru") {
+          playThunderRumble();
+        }
+      }, delayMs);
+    }
+
+    function clearThunder() {
+      thunderFlashTimer = 0;
+      clearTimeout(thunderAudioTimer);
+      if (lightningFlash) lightningFlash.setAttribute("opacity", "0");
+      if (lightningBolt) lightningBolt.setAttribute("opacity", "0");
+    }
+
+    function updateThunder(dt) {
+      // Animate active double-flicker flash & bolt
+      if (thunderFlashTimer > 0) {
+        thunderFlashTimer = Math.max(0, thunderFlashTimer - dt);
+        const t = 0.45 - thunderFlashTimer; // 0 -> 0.45s
+        let flashOp = 0;
+        let boltOp = 0;
+
+        if (t < 0.06) {
+          flashOp = 0.22;
+          boltOp = 0.85;
+        } else if (t < 0.13) {
+          flashOp = 0.05;
+          boltOp = 0.18;
+        } else if (t < 0.20) {
+          flashOp = 0.28;
+          boltOp = 0.92;
+        } else {
+          const fade = Math.max(0, 1 - (t - 0.20) / 0.25);
+          flashOp = 0.2 * fade;
+          boltOp = 0.7 * fade;
+        }
+
+        if (lightningFlash) lightningFlash.setAttribute("opacity", flashOp.toFixed(2));
+        if (lightningBolt) lightningBolt.setAttribute("opacity", boltOp.toFixed(2));
+      } else {
+        if (lightningFlash) lightningFlash.setAttribute("opacity", "0");
+        if (lightningBolt) lightningBolt.setAttribute("opacity", "0");
+      }
+
+      // Countdown to next strike while in Òru
+      if (mode === "playing" && activeCycle.id === "oru") {
+        thunderCooldown -= dt;
+        if (thunderCooldown <= 0) {
+          triggerLightning();
+          thunderCooldown = 6 + Math.random() * 4.5; // 6–10.5s between strikes
+        }
       }
     }
 
@@ -1077,6 +1248,13 @@
       if (wasOru && activeCycle.id !== "oru") {
         rainFadeTimer = 1.0;
       }
+      if (wasOru && activeCycle.id !== "oru") {
+        rainFadeTimer = 1.0;
+        clearThunder();
+      }
+      if (!wasOru && activeCycle.id === "oru") {
+        thunderCooldown = 2.5 + Math.random() * 2.0; // first strike arrives nicely within 2.5–4.5s
+      }
       if (wasOsan && activeCycle.id !== "osan") {
         harmattanFadeTimer = 1.15;
       }
@@ -1084,6 +1262,9 @@
       if (audioCtx && musicFilter) {
         musicFilter.frequency.cancelScheduledValues(audioCtx.currentTime);
         musicFilter.frequency.setTargetAtTime(activeCycle.filterHz, audioCtx.currentTime, 0.45);
+      }
+      if (musicPlaying) {
+        setRainAudio(activeCycle.id === "oru", 0.55);
       }
     }
 
@@ -1171,7 +1352,7 @@
       speedCfg = SPEED_MODES[store.speedMode];
       mode = "playing";
       speed = speedCfg.start;
-      score = 0;
+      score = 1400;
       lastMilestoneHundred = 0;
       lastCycleIndex = 0;
       harvestMoonUnlocked = false;
@@ -1190,6 +1371,7 @@
       player.legFrame = 0;
 
       applyCycle(0); // Start in Àlẹ́ (indigo-blue evening)
+      clearThunder();
       updateMoon(false);
       setPlayerPose("run");
       syncPlayerTransform();
@@ -1209,6 +1391,7 @@
     function triggerCrash() {
       mode = "over";
       stopMusic(0.06);
+      clearThunder();
       sfx.crash();
       setPlayerPose("crash");
       syncPlayerTransform();
@@ -1499,6 +1682,10 @@
           harmattanFadeTimer = Math.max(0, harmattanFadeTimer - dt);
         }
         updateHarmattan(dt, currentSpeed);
+      }
+
+      if (activeCycle.id === "oru" || thunderFlashTimer > 0) {
+        updateThunder(dt);
       }
     }
 

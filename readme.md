@@ -28,7 +28,7 @@ Built with vanilla HTML, CSS, and JavaScript—featuring inline SVG graphics, pr
     - *Low* — Jump over.
     - *Middle* — Duck under (desktop/swipe) or jump over.
     - *High* — Keep running underneath.
-- **Dynamic Sky Cycle (every 700 pts):** Smoothly rotates through **Àlẹ́** → **Òsán** → **Òru**, shifting both palette and audio tone.
+- **Dynamic Sky & Weather Cycle (every 700 pts):** Smoothly rotates through **Àlẹ́** (clear evening) → **Òsán** (dusty Harmattan haze) → **Òru** (midnight rain), shifting palette, atmosphere, and audio tone.
 - **Built-in Folk Audio:** Procedural 12/8 Web Audio API soundtrack (kalimba, warm chords, soft bass, *gángan*, *agogo*, and *ṣẹ̀kẹ̀rẹ̀*) with harmonized jump, duck, milestone, and crash effects. No MP3 files required.
 - **Speed Toggle & Persistence:** Switch between **Start: Slow** and **Start: Fast** from the bottom bar. High score and speed preference persist automatically in `localStorage`.
 - **Responsive on Any Device:** Dynamic SVG `viewBox` framing adapts across phones, tablets, and desktops with anywhere-on-screen touch controls.
