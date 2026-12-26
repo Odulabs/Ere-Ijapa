@@ -10,15 +10,11 @@
   <a href="https://odulabs.space/raw/game">Play Live</a>
 </p>
 
----
-
 ## About
 
 **Eré Ìjàpá** is a minimalist endless runner grounded in Yoruba folklore (*àlọ́*). Guide **Ìjàpá** down a village road past steaming hearths, bush thorns, calabashes, and swooping birds as the world shifts between **Àlẹ́** (indigo evening), **Òsán** (hazy Harmattan daylight), and **Òru** (rainy midnight).
 
 Built with vanilla HTML, CSS, and JavaScript — featuring inline SVG graphics, procedural Web Audio music and weather soundscapes, zero external dependencies, and no ads.
-
----
 
 ## Features
 
@@ -40,8 +36,6 @@ Built with vanilla HTML, CSS, and JavaScript — featuring inline SVG graphics, 
 - **Responsive on Any Device:** Dynamic SVG `viewBox` framing adapts across phones, tablets, and desktops with anywhere-on-screen touch controls.
 - **Offline-Ready & Zero Cost:** Runs directly in the browser with no build step, framework, or backend.
 
----
-
 ## Controls
 
 | Action | Desktop | Mobile / Touch |
@@ -50,8 +44,6 @@ Built with vanilla HTML, CSS, and JavaScript — featuring inline SVG graphics, 
 | **Jump** | `Space`, `↑`, or `W` | Tap anywhere |
 | **Continuous Jump** | Hold `Space`, `↑`, or `W` | Hold anywhere |
 | **Duck / Fast-Drop** | `↓` or `S` | Swipe down |
-
----
 
 ## Run Locally
 
@@ -62,8 +54,6 @@ No installation or build step required:
    git clone https://github.com/odulabs/ere-ijapa
    ```
 2. Open `index.html` directly in any modern browser.
-
----
 
 ## Embed on a Static Site
 
@@ -80,8 +70,6 @@ Copy `index.html`, `index.css`, and `index.js` into a folder inside your static 
 </iframe>
 ```
 
----
-
 ## Project Structure
 
 ```text
@@ -93,8 +81,6 @@ Copy `index.html`, `index.css`, and `index.js` into a folder inside your static 
 ├── index.js       # Game loop, physics, SVG animation, weather, and procedural Web Audio
 └── README.md
 ```
-
----
 
 ## License
 
