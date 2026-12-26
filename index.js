@@ -1869,7 +1869,7 @@
       speedCfg = SPEED_MODES[store.speedMode];
       mode = "playing";
       speed = speedCfg.start;
-      score = 1200;
+      score = 0;
       lastMilestoneHundred = 0;
       lastCycleIndex = 0;
       harvestMoonUnlocked = false;
@@ -1887,7 +1887,7 @@
       player.animTimer = 0;
       player.legFrame = 0;
 
-      applyCycle(1); // Start in Àlẹ́ (indigo-blue evening)
+      applyCycle(0); // Start in Àlẹ́ (indigo-blue evening)
       osanBirdFlockCooldown = 2.0 + Math.random() * 2.0;
       for (const b of osanBirds) b.active = false;
       clearAleAtmosphere();
