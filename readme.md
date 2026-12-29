@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://odulabs.space/raw/game">Play Live</a>
+  <a href="https://odulabs.github.io/projects/game">Play Live</a>
 </p>
 
 ## About
